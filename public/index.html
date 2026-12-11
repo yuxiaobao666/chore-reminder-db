@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>家务清单</title>
+  <meta name="theme-color" content="#f3f2ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 登录 -->
+  <div id="login" class="login-screen hidden">
+    <form class="login-card" id="login-form">
+      <div class="login-logo">🧹</div>
+      <h1>家务清单</h1>
+      <p class="muted">输入访问口令后即可查看和记录家务</p>
+      <input type="password" id="passcode" placeholder="访问口令" autocomplete="current-password" required>
+      <button class="btn primary block" type="submit">进入</button>
+      <p class="login-error" id="login-error"></p>
+    </form>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>家务清单</h1>
+        <p class="sub" id="today-label"></p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="refresh-btn" title="刷新" aria-label="刷新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 8-8c2.2 0 4.2.9 5.7 2.4L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-8 8c-2.2 0-4.2-.9-5.7-2.4L4 16"/><path d="M4 21v-5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="chores" class="active">清单</button>
+      <button data-tab="history">历史</button>
+      <button data-tab="stats">统计</button>
+    </nav>
+
+    <main>
+      <section id="view-chores">
+        <div class="summary" id="summary"></div>
+        <div class="toolbar">
+          <div class="chips" id="category-chips"></div>
+          <select id="sort-select" class="select">
+            <option value="status">逾期优先</option>
+            <option value="progress">进度优先</option>
+            <option value="recent">最近完成</option>
+            <option value="name">按名称</option>
+            <option value="category">按分类</option>
+          </select>
+        </div>
+        <div class="grid" id="chore-grid"></div>
+        <div class="empty hidden" id="chore-empty">
+          <p>还没有家务</p>
+          <p class="muted">点右下角的 + 添加第一项</p>
+        </div>
+      </section>
+
+      <section id="view-history" class="hidden">
+        <div class="toolbar">
+          <select id="history-filter" class="select"></select>
+        </div>
+        <div id="history-list"></div>
+      </section>
+
+      <section id="view-stats" class="hidden"></section>
+    </main>
+
+    <p class="sync-hint">数据已同步至 Cloudflare D1</p>
+    <button class="fab" id="add-btn" aria-label="添加家务">+</button>
+  </div>
+
+  <!-- 添加 / 编辑家务 -->
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="modal-title">添加家务</h2>
+      <form id="chore-form">
+        <label>家务名称
+          <input id="f-name" maxlength="60" placeholder="例如：擦灶台" required>
+        </label>
+        <label>分类
+          <input id="f-category" list="category-options" maxlength="20" placeholder="例如：厨房">
+        </label>
+        <datalist id="category-options"></datalist>
+        <label>提醒周期
+          <div class="field-row">
+            <input id="f-interval" type="number" min="1" max="365" value="7" required inputmode="numeric">
+            <select id="f-unit">
+              <option value="1">天</option>
+              <option value="7">周</option>
+              <option value="30">月</option>
+            </select>
+          </div>
+        </label>
+        <label>备注（可选）
+          <textarea id="f-note" rows="2" maxlength="200" placeholder="例如：用厨房湿巾 + 清洁剂"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-close="modal">取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 记录完成 -->
+  <div class="modal-backdrop hidden" id="complete-modal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <h2>记录完成</h2>
+      <p class="muted" id="complete-chore-name"></p>
+      <label>完成日期
+        <input type="date" id="complete-date">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close="complete-modal">取消</button>
+        <button type="button" class="btn primary" id="complete-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>设置</h2>
+      <div class="settings-list">
+        <div class="setting-item">
+          <div>
+            <b>导出备份</b>
+            <p class="muted">下载 JSON 文件，包含全部家务与完成记录</p>
+          </div>
+          <button class="btn ghost" id="export-btn">导出</button>
+        </div>
+        <div class="setting-item">
+          <div>
+            <b>导入备份</b>
+            <p class="muted">用备份文件覆盖当前云端数据</p>
+          </div>
+          <button class="btn ghost" id="import-btn">导入</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <div class="setting-item">
+          <div>
+            <b>退出登录</b>
+            <p class="muted">清除本机口令，不会删除云端数据</p>
+          </div>
+          <button class="btn ghost danger" id="logout-btn">退出</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" data-close="settings-modal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

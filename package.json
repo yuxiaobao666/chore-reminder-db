@@ -1,0 +1,14 @@
+{
+  "name": "chore-reminder",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:local": "wrangler d1 execute chore-reminder-db --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute chore-reminder-db --remote --file=./schema.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+name = "chore-reminder"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+# D1 数据库绑定：先执行 wrangler d1 create chore-reminder-db，
+# 再把输出的 database_id 填到这里（本地开发时可用下面的占位值）。
+[[d1_databases]]
+binding = "DB"
+database_name = "chore-reminder-db"
+database_id = "00000000-0000-0000-0000-000000000000"
