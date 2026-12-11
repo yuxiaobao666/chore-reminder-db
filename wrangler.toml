@@ -7,4 +7,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "chore-reminder-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "5e27fdc3-75fa-46e4-ab08-008a16b7958a"
